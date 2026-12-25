@@ -23,6 +23,17 @@
           <stop offset="0%" stop-color="#5c6bc0"/>
           <stop offset="100%" stop-color="#9c7bd1"/>
         </linearGradient>
+        <g id="dragon">
+          <path d="M-65 12 Q-45 -2 -25 8 L-25 22 Q-45 26 -65 12 Z" fill="currentColor"/>
+          <path d="M-20 4 Q-30 -40 10 -28 Q18 -16 0 4 Z" fill="currentColor" opacity="0.75"/>
+          <ellipse cx="-8" cy="14" rx="34" ry="16" fill="currentColor"/>
+          <ellipse cx="32" cy="0" rx="18" ry="13" fill="currentColor"/>
+          <ellipse cx="48" cy="3" rx="12" ry="8" fill="currentColor"/>
+          <path d="M26 -10 L22 -24 L34 -13 Z" fill="currentColor"/>
+          <circle cx="44" cy="-3" r="2.5" fill="#37474f"/>
+          <path d="M-16 26 L-20 36 M8 26 L6 36" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+          <path d="M60 3 Q72 -3 80 3 Q72 9 60 3 Z" fill="#ff9800" opacity="0.85"/>
+        </g>
       </defs>
 
       <rect width="1200" height="800" fill="url(#sky)"/>
@@ -37,6 +48,10 @@
         <ellipse cx="775" cy="208" rx="44" ry="28"/>
         <ellipse cx="825" cy="222" rx="52" ry="20"/>
       </g>
+
+      <g class="dragon dragon-1"><use href="#dragon" transform="translate(0 120) scale(0.75)"/></g>
+      <g class="dragon dragon-2"><use href="#dragon" transform="translate(0 290) scale(1)"/></g>
+      <g class="dragon dragon-3"><use href="#dragon" transform="translate(0 210) scale(0.6)"/></g>
 
       <path d="M0 610 Q300 510 600 600 T1200 580 L1200 800 L0 800 Z" fill="#c8e8cf"/>
       <path d="M0 690 Q350 620 700 700 T1200 670 L1200 800 L0 800 Z" fill="#a5d6a7"/>

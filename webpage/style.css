@@ -26,6 +26,29 @@ body {
   height: 100%;
 }
 
+.dragon-1 {
+  color: #26a69a;
+  animation: fly-dragon 18s linear infinite;
+}
+
+.dragon-2 {
+  color: #ef5350;
+  animation: fly-dragon 13s linear infinite -5s;
+}
+
+.dragon-3 {
+  color: #7e57c2;
+  animation: fly-dragon 22s linear infinite -11s;
+}
+
+@keyframes fly-dragon {
+  0% { transform: translate(-220px, 0); }
+  25% { transform: translate(280px, -18px); }
+  50% { transform: translate(780px, 10px); }
+  75% { transform: translate(1180px, -14px); }
+  100% { transform: translate(1620px, 0); }
+}
+
 .card {
   box-sizing: border-box;
   margin: 20px;

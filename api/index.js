@@ -6,40 +6,49 @@ import { env } from "cloudflare:workers";
 const app = express();
 app.use(express.json());
 
-const items = [
-  { id: 1, title: "ทำแบบฝึกหัดภาษาอังกฤษหน่วยที่ 3" },
-  { id: 2, title: "สรุปเนื้อหาประวัติศาสตร์สมัยสุโขทัย" },
-  { id: 3, title: "ฝึกพิมพ์ดีดภาษาไทย 15 นาที" }
-];
-let nextId = 4;
-
-app.get("/api/items", (req, res) => {
-  res.json(items);
+let tableReady = null;
+app.use(async (req, res, next) => {
+  if (!tableReady) {
+    tableReady = env.DB.prepare(`
+      CREATE TABLE IF NOT EXISTS items (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        title TEXT NOT NULL
+      )
+    `).run().catch((error) => {
+      tableReady = null;
+      throw error;
+    });
+  }
+  await tableReady;
+  next();
 });
 
-app.post("/api/items", (req, res) => {
+app.get("/api/items", async (req, res) => {
+  const { results } = await env.DB.prepare("SELECT id, title FROM items ORDER BY id").all();
+  res.json(results);
+});
+
+app.post("/api/items", async (req, res) => {
   const title = typeof req.body?.title === "string" ? req.body.title.trim() : "";
   if (!title) return res.status(400).json({ error: "กรุณากรอกชื่อการบ้าน" });
-  const item = { id: nextId++, title };
-  items.push(item);
-  res.status(201).json(item);
+  const { results } = await env.DB.prepare("INSERT INTO items (title) VALUES (?) RETURNING *").bind(title).all();
+  res.status(201).json(results[0]);
 });
 
-app.put("/api/items/:id", (req, res) => {
-  const item = items.find((entry) => entry.id === Number(req.params.id));
-  if (!item) return res.status(404).json({ error: "ไม่พบรายการ" });
-  if (typeof req.body?.title === "string") {
-    const title = req.body.title.trim();
-    if (!title) return res.status(400).json({ error: "กรุณากรอกชื่อการบ้าน" });
-    item.title = title;
-  }
-  res.json(item);
+app.put("/api/items/:id", async (req, res) => {
+  const id = Number(req.params.id);
+  const existing = await env.DB.prepare("SELECT id, title FROM items WHERE id = ?").bind(id).first();
+  if (!existing) return res.status(404).json({ error: "ไม่พบรายการ" });
+  const title = typeof req.body?.title === "string" ? req.body.title.trim() : existing.title;
+  if (!title) return res.status(400).json({ error: "กรุณากรอกชื่อการบ้าน" });
+  const { results } = await env.DB.prepare("UPDATE items SET title = ? WHERE id = ? RETURNING *").bind(title, id).all();
+  res.json(results[0]);
 });
 
-app.delete("/api/items/:id", (req, res) => {
-  const index = items.findIndex((entry) => entry.id === Number(req.params.id));
-  if (index === -1) return res.status(404).json({ error: "ไม่พบรายการ" });
-  items.splice(index, 1);
+app.delete("/api/items/:id", async (req, res) => {
+  const id = Number(req.params.id);
+  const result = await env.DB.prepare("DELETE FROM items WHERE id = ?").bind(id).run();
+  if (!result.meta?.changes) return res.status(404).json({ error: "ไม่พบรายการ" });
   res.status(204).end();
 });
 

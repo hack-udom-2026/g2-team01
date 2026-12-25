@@ -8,8 +8,32 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #e3f2fd, #f3e5f5, #fce4ec);
+  background: #d9ecff;
   color: #37474f;
+}
+
+.anime-scene {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.anime-bg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.card {
+  box-sizing: border-box;
+  margin: 20px;
+  padding: 20px 32px;
+  background: rgba(255, 255, 255, 0.82);
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(60, 80, 120, 0.2);
 }
 
 h1 {

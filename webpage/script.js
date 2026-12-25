@@ -3,11 +3,12 @@ const newItem = document.getElementById("new-item");
 const addBtn = document.getElementById("add-btn");
 const list = document.getElementById("items");
 
-function makeItem(text) {
+function makeItem(item) {
   const li = document.createElement("li");
+  li.dataset.id = item.id;
   const label = document.createElement("span");
   label.className = "item-text";
-  label.textContent = text;
+  label.textContent = item.title;
   const edit = document.createElement("button");
   edit.type = "button";
   edit.className = "edit-btn";
@@ -20,16 +21,24 @@ function makeItem(text) {
   return li;
 }
 
-function addItem() {
-  const text = newItem.value.trim();
-  if (!text) return;
-  list.appendChild(makeItem(text));
+async function addItem() {
+  const title = newItem.value.trim();
+  if (!title) return;
+  const response = await fetch("/api/items", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ title })
+  });
+  if (!response.ok) return;
   newItem.value = "";
+  await loadItems();
 }
 
-function editItem(label) {
+async function editItem(label) {
   if (label.querySelector("input")) return;
   const oldText = label.textContent;
+  const id = label.closest("li").dataset.id;
+  let save = true;
   const input = document.createElement("input");
   input.type = "text";
   input.value = oldText;
@@ -38,31 +47,49 @@ function editItem(label) {
   input.focus();
   input.select();
 
-  input.addEventListener("blur", () => {
-    label.textContent = input.value.trim() || oldText;
+  input.addEventListener("blur", async () => {
+    const title = input.value.trim();
+    if (save && title && title !== oldText) {
+      const response = await fetch(`/api/items/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title })
+      });
+      if (response.ok) await loadItems();
+    } else {
+      label.textContent = oldText;
+    }
   }, { once: true });
 
   input.addEventListener("keydown", (event) => {
     if (event.key === "Enter") input.blur();
     if (event.key === "Escape") {
+      save = false;
       input.value = oldText;
       input.blur();
     }
   });
 }
 
-list.querySelectorAll("li").forEach((li) => {
-  li.replaceWith(makeItem(li.textContent));
-});
+async function loadItems() {
+  const response = await fetch("/api/items");
+  const data = await response.json();
+  list.replaceChildren(...data.map(makeItem));
+}
+
+loadItems();
 
 addBtn.addEventListener("click", addItem);
 newItem.addEventListener("keydown", (event) => {
   if (event.key === "Enter") addItem();
 });
-list.addEventListener("click", (event) => {
+list.addEventListener("click", async (event) => {
   const del = event.target.closest(".delete-btn");
   if (del) {
-    del.closest("li").remove();
+    const response = await fetch(`/api/items/${del.closest("li").dataset.id}`, {
+      method: "DELETE"
+    });
+    if (response.ok) await loadItems();
     return;
   }
   const edit = event.target.closest(".edit-btn");
